@@ -71,12 +71,27 @@ public abstract class ProcessHelper {
         int pid = -1;
         try {
             ProcessBuilder processBuilder = (new ProcessBuilder(splitCommand(command))).directory(workingDir);
-            if (debugCallbacks.isEmpty()) processBuilder.redirectOutput(new File("/dev/null")).redirectErrorStream(true);
+
+            // Guest (box64/wine) output is normally discarded. Keep it in a
+            // user-readable file so startup problems can be diagnosed without
+            // a USB/adb session. Falls back to /dev/null when unavailable.
+            File logFile = debugCallbacks.isEmpty() ? guestLogFile(command) : null;
+            if (logFile != null) processBuilder.redirectOutput(ProcessBuilder.Redirect.appendTo(logFile)).redirectErrorStream(true);
+            else if (debugCallbacks.isEmpty()) processBuilder.redirectOutput(new File("/dev/null")).redirectErrorStream(true);
 
             Map<String, String> environment = processBuilder.environment();
             for (String name : envVars) environment.put(name, envVars.get(name));
 
-            java.lang.Process process = processBuilder.start();
+            java.lang.Process process;
+            try {
+                process = processBuilder.start();
+            }
+            catch (IOException e) {
+                if (logFile == null) throw e;
+                // log target became unusable (e.g. storage not ready) — retry quietly
+                processBuilder.redirectOutput(new File("/dev/null"));
+                process = processBuilder.start();
+            }
             Field pidField = process.getClass().getDeclaredField("pid");
             pidField.setAccessible(true);
             pid = pidField.getInt(process);
@@ -91,6 +106,24 @@ public abstract class ProcessHelper {
         }
         catch (Exception e) {}
         return pid;
+    }
+
+    private static File guestLogFile(String command) {
+        try {
+            File dir = new File("/storage/emulated/0/UnderDroid");
+            if (!dir.isDirectory() && !dir.mkdirs()) return null;
+            File file = new File(dir, "box64.log");
+            if (file.exists() && file.length() > 16L * 1024 * 1024) file.delete(); // keep it bounded
+            if (!file.exists() && !file.createNewFile()) return null;
+            if (!file.canWrite()) return null;
+            try (java.io.Writer w = new java.io.FileWriter(file, true)) {
+                w.write("\n===== UnderDroid guest start =====\n" + command + "\n");
+            }
+            return file;
+        }
+        catch (Exception e) {
+            return null;
+        }
     }
 
     private static void createDebugThread(final InputStream inputStream) {
