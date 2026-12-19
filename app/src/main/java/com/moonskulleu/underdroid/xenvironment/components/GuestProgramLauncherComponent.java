@@ -21,6 +21,8 @@ import com.moonskulleu.underdroid.xenvironment.EnvironmentComponent;
 import com.moonskulleu.underdroid.xenvironment.RootFS;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 public class GuestProgramLauncherComponent extends EnvironmentComponent {
@@ -102,6 +104,17 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
 
         if (this.envVars != null) envVars.putAll(this.envVars);
 
+        // The prebuilt rootfs/box64 binaries contain absolute paths baked in
+        // for the original package name (/data/data/com.winlator/...). After
+        // the applicationId rename those strings no longer resolve, so:
+        //  - LD_PRELOAD pathfix.so rewrites the old prefix at runtime
+        //    (open/connect/stat/exec family, including unix sockets), and
+        //  - GCONV_PATH points glibc's iconv modules at the real rootfs path
+        //    (glibc opens them internally, bypassing any preload hook).
+        envVars.put("GCONV_PATH", rootDir+"/lib/gconv");
+        envVars.put("LD_PRELOAD", rootDir+"/usr/lib/pathfix.so");
+        ensureBox64LoaderSymlink(rootDir);
+
         File shmDir = new File(rootDir, "/tmp/shm");
         if (!shmDir.isDirectory()) shmDir.mkdirs();
 
@@ -113,6 +126,20 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             }
             if (terminationCallback != null) terminationCallback.call(status);
         });
+    }
+
+    // box64's PT_INTERP points at /data/data/<package>/files/ld.so (short
+    // enough to patch in place inside the ELF); this symlink resolves it to
+    // the real dynamic loader inside the rootfs.
+    private void ensureBox64LoaderSymlink(File rootDir) {
+        try {
+            Path link = new File(environment.getContext().getFilesDir(), "ld.so").toPath();
+            Path target = new File(rootDir, "lib/ld-linux-aarch64.so.1").toPath();
+            if (Files.isSymbolicLink(link) && Files.readSymbolicLink(link).equals(target)) return;
+            Files.deleteIfExists(link);
+            Files.createSymbolicLink(link, target);
+        }
+        catch (Exception e) {}
     }
 
     private void extractBox64File() {
