@@ -383,4 +383,6 @@
     <string name="setup_folder_created">Folder created</string>
     <string name="setup_permissions">Storage permission is required. Grant it and try again.</string>
     <string name="setup_credits">Unofficial launcher based on Winlator by brunodev85. UNDERTALE © Toby Fox. Game files are not included.</string>
+    <string name="main_menu_subtitle">Play your own copy of UNDERTALE</string>
+    <string name="main_menu_play">Play UNDERTALE</string>
 </resources>

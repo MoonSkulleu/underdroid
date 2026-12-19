@@ -317,4 +317,6 @@
     <string name="setup_folder_created">Pasta criada</string>
     <string name="setup_permissions">A permissão de armazenamento é necessária. Conceda-a e tente novamente.</string>
     <string name="setup_credits">Launcher não oficial baseado no Winlator de brunodev85. UNDERTALE © Toby Fox. Os arquivos do jogo não estão incluídos.</string>
+    <string name="main_menu_subtitle">Jogue a sua cópia do UNDERTALE</string>
+    <string name="main_menu_play">Jogar UNDERTALE</string>
 </resources>

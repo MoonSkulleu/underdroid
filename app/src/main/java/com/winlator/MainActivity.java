@@ -25,12 +25,17 @@ import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.navigation.NavigationView;
+import com.winlator.container.Container;
+import com.winlator.container.ContainerManager;
 import com.winlator.contentdialog.AboutDialog;
 import com.winlator.core.AppUtils;
 import com.winlator.core.Callback;
 import com.winlator.core.LocaleHelper;
 import com.winlator.core.PreloaderDialog;
 import com.winlator.xenvironment.RootFSInstaller;
+
+import java.io.File;
+import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
     public static final boolean DEBUG_MODE = false; // FIXME change to false
@@ -46,6 +51,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private Callback<Uri> openFileCallback;
     private SharedPreferences preferences;
     private Fragment currentFragment;
+    private boolean openedFromGame = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,45 +60,41 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         setContentView(R.layout.main_activity);
 
         drawerLayout = findViewById(R.id.DrawerLayout);
+        // The Winlator navigation menu is disabled in this port: only the
+        // custom menu (MainMenuFragment) and Settings are reachable.
+        drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
         NavigationView navigationView = findViewById(R.id.NavigationView);
         navigationView.setNavigationItemSelectedListener(this);
 
         setSupportActionBar(findViewById(R.id.Toolbar));
         ActionBar actionBar = getSupportActionBar();
-        actionBar.setDisplayHomeAsUpEnabled(true);
+        actionBar.setDisplayHomeAsUpEnabled(false);
 
         preferences = PreferenceManager.getDefaultSharedPreferences(this);
 
         Intent intent = getIntent();
         editInputControls = intent.getBooleanExtra("edit_input_controls", false);
+        openedFromGame = intent.getBooleanExtra("open_settings", false);
+
+        // Ask for every permission as soon as the app opens.
+        boolean waitingForPermissions = requestAppPermissions();
+
         if (editInputControls) {
             selectedProfileId = intent.getIntExtra("selected_profile_id", 0);
-            actionBar.setHomeAsUpIndicator(R.drawable.icon_action_bar_back);
-            onNavigationItemSelected(navigationView.getMenu().findItem(R.id.menu_item_input_controls));
-            navigationView.setCheckedItem(R.id.menu_item_input_controls);
+            showFragment(new InputControlsFragment(selectedProfileId));
+        }
+        else if (!preferences.getBoolean("setup_completed", false)) {
+            // First-run setup screen: it owns the system files installation.
+            showFragment(new SetupFragment());
+        }
+        else if (openedFromGame) {
+            // Settings opened from the in-game side menu: no auto-launch here.
+            showFragment(new SettingsFragment());
         }
         else {
-            boolean showShortcutsFirst = preferences.getBoolean("show_shortcuts_first", false);
-            int selectedMenuItemId = intent.getIntExtra("selected_menu_item_id", 0);
-            int menuItemId = selectedMenuItemId > 0 ? selectedMenuItemId : (showShortcutsFirst ? R.id.menu_item_shortcuts : R.id.menu_item_containers);
-
-            actionBar.setHomeAsUpIndicator(R.drawable.icon_action_bar_menu);
-            onNavigationItemSelected(navigationView.getMenu().findItem(menuItemId));
-            navigationView.setCheckedItem(menuItemId);
-
-            if (preferences.getBoolean("setup_completed", false)) {
-                if (!requestAppPermissions()) RootFSInstaller.installIfNeeded(this);
-            }
-            else {
-                // First-run setup screen: it owns the permissions request and the system files installation.
-                showFragment(new SetupFragment());
-            }
-
-            int containerId = intent.getIntExtra("container_id", 0);
-            String startPath = intent.getStringExtra("start_path");
-            if (containerId > 0 && startPath != null) {
-                showFragment(new ContainerFileManagerFragment(containerId, startPath));
-            }
+            // Custom menu behind the game; Undertale starts right away.
+            showFragment(new MainMenuFragment());
+            if (!waitingForPermissions) launchGameWhenReady();
         }
     }
 
@@ -105,8 +107,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_WRITE_EXTERNAL_STORAGE_REQUEST_CODE) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                if (preferences.getBoolean("setup_completed", false)) RootFSInstaller.installIfNeeded(this);
+            boolean storageGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+            if (storageGranted) {
+                if (preferences.getBoolean("setup_completed", false)) launchGameWhenReady();
                 else if (currentFragment instanceof SetupFragment) ((SetupFragment)currentFragment).refreshStatus();
             }
             else finish();
@@ -135,17 +138,26 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     @Override
     public void onBackPressed() {
-        if (currentFragment != null && currentFragment.isVisible()) {
-            if (currentFragment instanceof BaseFileManagerFragment) {
-                BaseFileManagerFragment fileManagerFragment = (BaseFileManagerFragment)currentFragment;
-                if (fileManagerFragment.onBackPressed()) return;
-            }
-            else if (currentFragment instanceof ContainersFragment) {
-                finish();
-            }
+        if (editInputControls) {
+            setResult(RESULT_OK);
+            finish();
+            return;
         }
 
-        showFragment(new ContainersFragment());
+        if (currentFragment != null && currentFragment.isVisible() && currentFragment instanceof BaseFileManagerFragment) {
+            BaseFileManagerFragment fileManagerFragment = (BaseFileManagerFragment)currentFragment;
+            if (fileManagerFragment.onBackPressed()) return;
+        }
+
+        if (currentFragment instanceof SettingsFragment) {
+            // Settings opened from the game go straight back to the game.
+            if (openedFromGame) finish();
+            else showFragment(new MainMenuFragment());
+            return;
+        }
+
+        // Custom menu / setup screen: close the whole app.
+        finish();
     }
 
     public void setOpenFileCallback(Callback<Uri> openFileCallback) {
@@ -153,11 +165,59 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private boolean requestAppPermissions() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) return false;
+        ArrayList<String> permissions = new ArrayList<>();
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            permissions.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
 
-        String[] permissions = new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE};
-        ActivityCompat.requestPermissions(this, permissions, PERMISSION_WRITE_EXTERNAL_STORAGE_REQUEST_CODE);
+        if (permissions.isEmpty()) return false;
+        ActivityCompat.requestPermissions(this, permissions.toArray(new String[0]), PERMISSION_WRITE_EXTERNAL_STORAGE_REQUEST_CODE);
+        return true;
+    }
+
+    /** Waits for the system files (if an update is pending) and starts Undertale. */
+    private void launchGameWhenReady() {
+        RootFSInstaller.installIfNeeded(this, () -> {
+            if (!launchUndertale()) showFragment(new SetupFragment());
+        });
+    }
+
+    /** Called by the custom menu's Play button. */
+    public void playUndertale() {
+        launchGameWhenReady();
+    }
+
+    /** Ensures the container/shortcut are up to date and starts the only game of this port. */
+    private boolean launchUndertale() {
+        ContainerManager manager = new ContainerManager(this);
+        Container container = null;
+        for (Container c : manager.getContainers()) {
+            if ("UnderDroid".equals(c.getName())) {
+                container = c;
+                break;
+            }
+        }
+        if (container == null) return false;
+
+        try {
+            SetupFragment.ensureGameConfig(this, container);
+        }
+        catch (Exception e) {}
+
+        File shortcutFile = new File(container.getUserDir(), "Desktop/Undertale.desktop");
+        if (!shortcutFile.isFile()) return false;
+
+        Intent intent = new Intent(this, XServerDisplayActivity.class);
+        intent.putExtra("container_id", container.id);
+        intent.putExtra("shortcut_path", shortcutFile.getPath());
+        startActivity(intent);
         return true;
     }
 
@@ -175,13 +235,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 setResult(RESULT_OK);
                 finish();
             }
-            else {
-                if (currentFragment instanceof BaseFileManagerFragment) {
-                    BaseFileManagerFragment fileManagerFragment = (BaseFileManagerFragment)currentFragment;
-                    if (fileManagerFragment.onOptionsMenuClicked()) return true;
-                }
-                drawerLayout.openDrawer(GravityCompat.START);
-            }
+            // The Winlator drawer menu is locked: nothing else to open here.
             return true;
         }
     }

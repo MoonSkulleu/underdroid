@@ -4,32 +4,38 @@
 
 # UnderDroid
 
-**UnderDroid** is an unofficial Android launcher that runs your own copy of **UNDERTALE** on Android, with on-screen touch controls (D-pad + Z/X/C buttons).
+**UnderDroid** is the official Android launcher that runs your own copy of **UNDERTALE** on Android — fullscreen, with on-screen touch controls (D-pad + Z/X/C buttons) and no menus in the way: open the app and the game starts.
 
-It is a customization of **[Winlator](https://github.com/brunodev85/winlator)** — an Android application that runs Windows (x86_64) applications using Wine and Box86/Box64 — with a first-run setup wizard, a ready-made Undertale controls profile and a new look.
+It is a customization of **[Winlator](https://github.com/brunodev85/winlator)** — an Android application that runs Windows (x86_64) applications using Wine and Box86/Box64 — with a first-run setup wizard, a ready-made Undertale controls profile, a custom main menu and a new look.
 
 > **⚠ The game is NOT included.** UNDERTALE is the copyrighted work of **[Toby Fox](https://undertale.com)**. This repository contains no game files whatsoever. You must own a legal copy of the game (for example, the Steam version) and copy its files onto your device yourself.
 
 ## Features
 
-- **First-run setup wizard** — tells you exactly where to put the game files, creates the folder, verifies `UNDERTALE.exe` + `data.win`, and prepares everything automatically (container, shortcut and touch controls).
+- **Auto-launch** — after the one-time setup, opening the app starts UNDERTALE right away. Nothing else is reachable: this port runs Undertale and only Undertale.
+- **Fullscreen** — the game fills the screen (aspect ratio preserved, with touch controls overlaid).
+- **Custom main menu** — a simple UnderDroid menu (**Play / Settings / Credits**) that replaces the Winlator navigation menu entirely.
+- **First-run setup wizard** — asks for all permissions, creates `/storage/emulated/0/UnderDroid`, verifies `UNDERTALE.exe` + `data.win`, and prepares everything automatically (container, shortcut and touch controls).
 - **On-screen controls made for Undertale** — D-pad for movement/menu and **Z / X / C** buttons, matching the PC keyboard layout.
-- **Based on Winlator 11.3** — Wine, Box64, Mesa (Turnip/Zink), DXVK, VKD3D and the full container system from Winlator.
+- **Exit closes everything** — the in-game **Exit** button shuts down the whole app (it does not drop you back into a Winlator menu).
+- **Based on Winlator** — Wine, Box64, Mesa (Turnip/Zink), DXVK, VKD3D and the container system from Winlator.
 
 ## Requirements
 
-- Android 8.0 or newer (API 26+), **arm64-v8a** device with Vulkan support
+- Android 8.0 or newer (API 26+), **ARM64 (arm64-v8a)** device with Vulkan support — that is virtually every phone and tablet sold in the last years
 - Your own legally obtained copy of UNDERTALE
-- Storage permission (requested on first launch)
+- Storage permission (requested as soon as the app opens)
+
+> The APK ships a single native architecture (`arm64-v8a`), which is the "universal" build for **all ARM64 Android devices** (Android 8.0+). Old 32-bit-only (armeabi-v7a) and x86/x86_64 devices are not supported, because the bundled Wine/Box64 libraries are built for ARM64 only.
 
 ## How to use
 
-1. **Install the APK** (`app/build/outputs/apk/debug/app-debug.apk`, or build it yourself — see below).
-2. **Open UnderDroid** and grant the storage permission.
+1. **Install the APK** (from the [Releases page](../../releases), or build it yourself — see below).
+2. **Open UnderDroid** and grant **all** the requested permissions (storage, notifications).
 3. The first screen shows the **game folder**:
 
    ```
-   /storage/emulated/0/Download/UnderDroid
+   /storage/emulated/0/UnderDroid
    ```
 
    - Tap **Create Folder** (creates it for you).
@@ -39,7 +45,7 @@ It is a customization of **[Winlator](https://github.com/brunodev85/winlator)** 
    - install the system files (first launch only, ~60 MB),
    - create the game container and the **Undertale** shortcut with the touch controls already attached,
    - launch the game.
-5. **To play again later**: open UnderDroid and tap **Undertale** on the Shortcuts screen.
+5. **To play again later**: just open UnderDroid — UNDERTALE starts automatically. The custom menu (**Play / Settings / Credits**) is only shown while the game is loading or if you leave it with the back button.
 
 ### In-game controls
 
@@ -49,9 +55,9 @@ It is a customization of **[Winlator](https://github.com/brunodev85/winlator)** 
 | **Z** | Confirm / interact |
 | **X** | Cancel / back (menu) |
 | **C** | Extra key (as on PC) |
-| **Back button** | Opens the side menu (keyboard, controls, exit, …) |
+| **Back button** | Opens the side menu (keyboard, input controls, settings, exit) |
 
-The controls can be moved, resized or replaced at any time via **Input Controls** in the side menu. The profile used by the shortcut is `Undertale` (profile id 5).
+The side menu contains only: **Keyboard**, **Input Controls**, **Settings** and **Exit** (Exit closes the whole app). The controls can be moved, resized or replaced at any time via **Input Controls**; the profile used by the shortcut is `Undertale` (profile id 5).
 
 ## Building from source
 
@@ -63,11 +69,14 @@ The controls can be moved, resized or replaced at any time via **Input Controls*
 
 ## How it was made
 
-- The starting point is the official **Winlator app source** ([brunodev85/winlator](https://github.com/brunodev85/winlator), v11.3, LGPL-2.1), copied into this repository.
+- The starting point is the official **Winlator app source** ([brunodev85/winlator](https://github.com/brunodev85/winlator), LGPL-2.1), copied into this repository.
 - The `com.winlator` package name was **kept on purpose**: the native C++ code and the file provider authority hardcode `/data/data/com.winlator/...` paths, so renaming the package would break the app.
 - **Added by this project:**
-  - `SetupFragment` — the first-run setup screen that creates `/storage/emulated/0/Download/UnderDroid`, validates the game files, installs the rootfs, creates the container and the `.desktop` shortcut, then launches the game;
+  - `SetupFragment` — the first-run setup screen that requests all permissions, creates `/storage/emulated/0/UnderDroid`, validates the game files, installs the rootfs, creates the container and the `.desktop` shortcut, then launches the game;
+  - `MainMenuFragment` — the custom main menu (**Play / Settings / Credits**) that replaces the Winlator navigation drawer (the drawer is locked closed, and only Undertale can be launched);
   - `app/src/main/assets/inputcontrols/profiles/controls-5.icp` — the Undertale touch controls profile (D-pad + Z/X/C);
+  - auto-launch of UNDERTALE on every app start after the setup;
+  - fullscreen for the game, and an in-game **Exit** that closes the entire app instead of restarting into the Winlator menu;
   - launcher icons generated from a green-heart image (adaptive icon, monochrome variant, notification and shortcut icons);
   - rebranded strings/labels (app name, notifications, About dialog with full credits).
 - **Shortcut format detail:** Winlator parses the shortcut's `Exec` line with a regex that destroys backslashes, so the generated shortcut uses forward slashes:
@@ -78,6 +87,7 @@ The controls can be moved, resized or replaced at any time via **Input Controls*
 
   [Extra Data]
   controlsProfile=5
+  forceFullscreen=1
   ```
 
 ## Credits

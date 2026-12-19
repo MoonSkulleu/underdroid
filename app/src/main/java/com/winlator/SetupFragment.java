@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Environment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,6 +43,9 @@ public class SetupFragment extends Fragment {
     private static final String CONTAINER_NAME = "UnderDroid";
     private static final String SHORTCUT_FILENAME = "Undertale.desktop";
     private static final String EXEC_PATH = "D:/UnderDroid/UNDERTALE.exe";
+    // D: points at the shared storage root, so the game lives at
+    // /storage/emulated/0/UnderDroid (= D:/UnderDroid inside the container).
+    private static final String DRIVES = "D:" + Environment.getExternalStorageDirectory().getPath() + "E:" + AppUtils.INTERNAL_STORAGE;
     private static final short CONTROLS_PROFILE_ID = 5;
     private static final short SHORTCUT_ICON_SIZE = 128;
     private static final String[] REQUIRED_FILES = {"UNDERTALE.exe", "data.win"};
@@ -69,7 +73,7 @@ public class SetupFragment extends Fragment {
     );
 
     public static File getGameFolder() {
-        return new File(AppUtils.DIRECTORY_DOWNLOADS, "UnderDroid");
+        return new File(Environment.getExternalStorageDirectory(), "UnderDroid");
     }
 
     @Nullable
@@ -210,7 +214,7 @@ public class SetupFragment extends Fragment {
             JSONObject data = new JSONObject();
             data.put("name", CONTAINER_NAME);
             data.put("screenSize", "800x600");
-            data.put("drives", "D:"+AppUtils.DIRECTORY_DOWNLOADS+"E:"+AppUtils.INTERNAL_STORAGE);
+            data.put("drives", DRIVES);
             data.put("wincomponents", Container.DEFAULT_WINCOMPONENTS);
             manager.createContainerAsync(data, this::onContainerReady);
         }
@@ -230,28 +234,40 @@ public class SetupFragment extends Fragment {
         }
 
         try {
-            ensureControlsProfile(activity);
-            File shortcutFile = createShortcut(activity, container);
+            ensureGameConfig(activity, container);
 
             PreferenceManager.getDefaultSharedPreferences(activity).edit()
                 .putBoolean("setup_completed", true)
-                .putBoolean("show_shortcuts_first", true)
                 .apply();
 
             Intent intent = new Intent(activity, XServerDisplayActivity.class);
             intent.putExtra("container_id", container.id);
-            intent.putExtra("shortcut_path", shortcutFile.getPath());
+            intent.putExtra("shortcut_path", new File(container.getUserDir(), "Desktop/"+SHORTCUT_FILENAME).getPath());
             startActivity(intent);
 
-            // Leave the shortcuts list (with the Undertale shortcut) behind the game screen.
-            ((MainActivity)activity).showFragment(new ShortcutsFragment());
+            // Leave the custom menu behind the game screen.
+            ((MainActivity)activity).showFragment(new MainMenuFragment());
         }
         catch (Exception e) {
             failSetup(getString(R.string.setup_error));
         }
     }
 
-    private void ensureControlsProfile(MainActivity activity) {
+    /**
+     * Keeps the container drives, the touch controls profile and the Undertale
+     * shortcut aligned with the current layout. Idempotent, so it also migrates
+     * containers/shortcuts created by older builds of this port.
+     */
+    public static void ensureGameConfig(MainActivity activity, Container container) throws JSONException {
+        if (!DRIVES.equals(container.getDrives())) {
+            container.setDrives(DRIVES);
+            container.saveData();
+        }
+        ensureControlsProfile(activity);
+        createShortcut(activity, container);
+    }
+
+    private static void ensureControlsProfile(MainActivity activity) {
         // Trigger the standard asset profiles copy (on first run) and make sure
         // the Undertale profile is present even when updating from an older install.
         new InputControlsManager(activity).getProfiles();
@@ -259,7 +275,7 @@ public class SetupFragment extends Fragment {
         if (!profileFile.isFile()) FileUtils.copy(activity, "inputcontrols/profiles/controls-"+CONTROLS_PROFILE_ID+".icp", profileFile);
     }
 
-    private File createShortcut(MainActivity activity, Container container) throws JSONException {
+    private static File createShortcut(MainActivity activity, Container container) throws JSONException {
         File desktopDir = new File(container.getUserDir(), "Desktop");
         if (!desktopDir.isDirectory()) desktopDir.mkdirs();
 
@@ -276,7 +292,8 @@ public class SetupFragment extends Fragment {
             "Icon=undertale\n" +
             "StartupWMClass=UNDERTALE.exe\n" +
             "\n[Extra Data]\n" +
-            "controlsProfile="+CONTROLS_PROFILE_ID+"\n"
+            "controlsProfile="+CONTROLS_PROFILE_ID+"\n" +
+            "forceFullscreen=1\n"
         );
         return shortcutFile;
     }
