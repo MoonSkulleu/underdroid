@@ -111,8 +111,13 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         //    (open/connect/stat/exec family, including unix sockets), and
         //  - GCONV_PATH points glibc's iconv modules at the real rootfs path
         //    (glibc opens them internally, bypassing any preload hook).
+        // pathfix.so is re-copied from assets on every launch so the shim is
+        // always current, without depending on a rootfs re-extraction.
         envVars.put("GCONV_PATH", rootDir+"/lib/gconv");
-        envVars.put("LD_PRELOAD", rootDir+"/usr/lib/pathfix.so");
+        File pathfix = new File(rootDir, "/usr/lib/pathfix.so");
+        FileUtils.copy(environment.getContext(), "pathfix.so", pathfix);
+        pathfix.setExecutable(true, false);
+        envVars.put("LD_PRELOAD", pathfix.getPath());
         ensureBox64LoaderSymlink(rootDir);
 
         File shmDir = new File(rootDir, "/tmp/shm");
