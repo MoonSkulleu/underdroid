@@ -463,7 +463,13 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
             envVars.putAll(container.getEnvVars());
             if (shortcut != null) envVars.putAll(shortcut.getExtra("envVars"));
-            if (!envVars.has("WINEESYNC")) envVars.put("WINEESYNC", "1");
+            // esync needs /dev/shm (shm_open), which does not exist on
+            // Android, and the rootfs glibc has the old package's shm dir
+            // (/data/data/com.winlator/...) baked in - so esync always
+            // fails here with ENOENT. Wine runs fine without it (it only
+            // reduces sync overhead), so force it off regardless of what
+            // the container/shortcut has persisted.
+            envVars.put("WINEESYNC", "0");
 
             guestProgramLauncherComponent.setBox64Preset(shortcut != null ? shortcut.getExtra("box64Preset", container.getBox64Preset()) : container.getBox64Preset());
         }
