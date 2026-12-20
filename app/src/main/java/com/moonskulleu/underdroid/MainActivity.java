@@ -76,8 +76,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         editInputControls = intent.getBooleanExtra("edit_input_controls", false);
         openedFromGame = intent.getBooleanExtra("open_settings", false);
 
-        // Ask for every permission as soon as the app opens.
-        boolean waitingForPermissions = requestAppPermissions();
+        // Ask for every permission as soon as the app opens - but never when
+        // Settings was opened over the running game: the async callback would
+        // either finish() this activity (closing Settings right away) or
+        // re-launch the game on top of it (singleTask brings it to front),
+        // which made the screen flash and return to the game.
+        boolean waitingForPermissions = !openedFromGame && requestAppPermissions();
 
         if (editInputControls) {
             selectedProfileId = intent.getIntExtra("selected_profile_id", 0);
@@ -107,6 +111,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_WRITE_EXTERNAL_STORAGE_REQUEST_CODE) {
+            // Settings opened from the game: never finish() here nor start the
+            // game again - just keep the Settings screen open.
+            if (openedFromGame) return;
             boolean storageGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
             if (storageGranted) {
                 if (preferences.getBoolean("setup_completed", false)) launchGameWhenReady();
