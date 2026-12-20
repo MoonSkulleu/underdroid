@@ -109,15 +109,22 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         // the applicationId rename those strings no longer resolve, so:
         //  - LD_PRELOAD pathfix.so rewrites the old prefix at runtime
         //    (open/connect/stat/exec family, including unix sockets), and
+        //  - pathfix64.so covers the *64 stat variants (lstat64/stat64/
+        //    fstatat64) that box64's my_* wrappers call into glibc - the
+        //    wineserver socket directory check goes through lstat64 and
+        //    used to die with ENOENT on the old path, and
         //  - GCONV_PATH points glibc's iconv modules at the real rootfs path
         //    (glibc opens them internally, bypassing any preload hook).
-        // pathfix.so is re-copied from assets on every launch so the shim is
+        // Both shims are re-copied from assets on every launch so they are
         // always current, without depending on a rootfs re-extraction.
         envVars.put("GCONV_PATH", rootDir+"/lib/gconv");
         File pathfix = new File(rootDir, "/usr/lib/pathfix.so");
+        File pathfix64 = new File(rootDir, "/usr/lib/pathfix64.so");
         FileUtils.copy(environment.getContext(), "pathfix.so", pathfix);
+        FileUtils.copy(environment.getContext(), "pathfix64.so", pathfix64);
         pathfix.setExecutable(true, false);
-        envVars.put("LD_PRELOAD", pathfix.getPath());
+        pathfix64.setExecutable(true, false);
+        envVars.put("LD_PRELOAD", pathfix.getPath()+":"+pathfix64.getPath());
         ensureBox64LoaderSymlink(rootDir);
 
         File shmDir = new File(rootDir, "/tmp/shm");
