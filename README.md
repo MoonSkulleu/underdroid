@@ -69,6 +69,8 @@ The side menu contains only: **Keyboard**, **Input Controls**, **Settings** and 
 
 ## How it was made
 
+This project was developed with **[OpenCode](https://opencode.ai)**, an open-source AI coding agent, using the **MiMo-V2.6-Flash** AI model — from the initial package rename and setup wizard up to the runtime path-fixing and debugging described below.
+
 - The starting point is the official **Winlator app source** ([brunodev85/winlator](https://github.com/brunodev85/winlator), LGPL-2.1), copied into this repository.
 - The application package is **`com.moonskulleu.underdroid`** (renamed from Winlator's `com.winlator`). The rename was done completely and safely: Java packages and imports, the manifest, the FileProvider authority, the JNI native symbols (`Java_com_moonskulleu_underdroid_*`) and the hardcoded `/data/data/...` paths in the C++ code were all updated together, and the native library names (`libwinlator.so` etc.) were kept so the prebuilt/precompiled pieces still load. The `com.winlator` string no longer appears anywhere in this repository.
 - **Added by this project:**
