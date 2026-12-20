@@ -10,6 +10,29 @@ It is a customization of **[Winlator](https://github.com/brunodev85/winlator)** 
 
 > **⚠ The game is NOT included.** UNDERTALE is the copyrighted work of **[Toby Fox](https://undertale.com)**. This repository contains no game files whatsoever. You must own a legal copy of the game (for example, the Steam version) and copy its files onto your device yourself.
 
+## 🚀 Native version (v2.0 preview)
+
+The newest build runs UNDERTALE **natively** — no Wine, no Box64, no emulation layer at all. It is an Android build of **[gmrunner](https://github.com/KliffDesaix/gmrunner)** (GPL-3.0), an open-source runner that reads the game's own `data.win` and executes its GameMaker bytecode with a VM written from scratch (no YoYo Games code).
+
+| | v1.1 (Winlator) | **v2.0 (native)** |
+|---|---|---|
+| Size | ~185 MB | **~8 MB** |
+| Engine | Wine + Box64 (x86 emulation) | GameMaker bytecode VM, native ARM64 |
+| Graphics | Vulkan (driver-dependent) | OpenGL ES 2 — works on **any** GPU (Adreno, Mali, PowerVR) |
+| Touch controls | custom Undertale profile | built-in on-screen d-pad + buttons |
+
+**Install:** grab `UnderDroid-v2.0-native-preview.apk` from the [Releases page](../../releases) and install it (package `org.gmrunner.app`, currently unbranded).
+
+**Game files:** copy `data.win` **and all the `mus_*.ogg` files** from your UNDERTALE folder into:
+
+```
+/storage/emulated/0/gmrunner/Undertale/
+```
+
+Then open the app and tap the game in the list. Saves go to `Saves/Undertale/` next to the games, and the runner's log is `gmrunner.log` in the same folder.
+
+> This is a **preview**: it is still the stock gmRunner branding, and it has not been tested on every device. The v1.1 (Winlator-based) release stays available as the stable alternative. Credits for this build are in [Credits](#credits).
+
 ## Features
 
 - **Auto-launch** — after the one-time setup, opening the app starts UNDERTALE right away. Nothing else is reachable: this port runs Undertale and only Undertale.
@@ -62,14 +85,26 @@ The side menu contains only: **Keyboard**, **Input Controls**, **Settings** and 
 ## Building from source
 
 ```bash
+# v1.1 (Winlator/Wine build)
 # Requirements: JDK 17+, Android SDK (compileSdk 35), NDK 24.0.8215888, CMake 3.22.1
 ./gradlew assembleDebug
 # Output: app/build/outputs/apk/debug/app-debug.apk
 ```
 
+```bash
+# v2.0 (native build, from https://github.com/KliffDesaix/gmrunner, GPL-3.0)
+# Requirements: Android SDK (compileSdk 36), NDK 26.3.11579264, CMake 3.22.1, JDK 17+
+git clone https://github.com/KliffDesaix/gmrunner.git
+cd gmrunner/third_party && curl -sLO https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz \
+  && tar xzf SDL2-2.32.10.tar.gz && mv SDL2-2.32.10 SDL2 && rm SDL2-2.32.10.tar.gz
+echo "sdk.dir=$HOME/Android/Sdk" > ../android/local.properties
+cd ../android && ./gradlew assembleRelease
+# Output: app/build/outputs/apk/release/app-release.apk
+```
+
 ## How it was made
 
-This project was developed with **[OpenCode](https://opencode.ai)**, an open-source AI coding agent, using the **MiMo-V2.6-Flash** AI model — from the initial package rename and setup wizard up to the runtime path-fixing and debugging described below.
+This project was developed with **[OpenCode](https://opencode.ai)**, an open-source AI coding agent, using the **MiMo-V2.6-Flash** AI model — from the initial package rename and setup wizard up to the runtime path-fixing and debugging described below, and later the research into GameMaker runners that led to the **v2.0 native build**.
 
 - The starting point is the official **Winlator app source** ([brunodev85/winlator](https://github.com/brunodev85/winlator), LGPL-2.1), copied into this repository.
 - The application package is **`com.moonskulleu.underdroid`** (renamed from Winlator's `com.winlator`). The rename was done completely and safely: Java packages and imports, the manifest, the FileProvider authority, the JNI native symbols (`Java_com_moonskulleu_underdroid_*`) and the hardcoded `/data/data/...` paths in the C++ code were all updated together, and the native library names (`libwinlator.so` etc.) were kept so the prebuilt/precompiled pieces still load. The `com.winlator` string no longer appears anywhere in this repository.
@@ -96,7 +131,10 @@ This project was developed with **[OpenCode](https://opencode.ai)**, an open-sou
 
 Everything that is not originally from this project:
 
-- **[Winlator](https://github.com/brunodev85/winlator)** by **brunodev85** ([winlator.org](https://winlator.org)) — the base application this project is built on (LGPL-2.1)
+- **[gmrunner](https://github.com/KliffDesaix/gmrunner)** by **KliffDesaix** (GPL-3.0) — the open-source GameMaker `data.win` runner behind the **v2.0 native build**: its VM, graphics (OpenGL ES 2), audio, input and the Android launcher app. The v2.0 preview APK is an unmodified build of this project; no YoYo Games code is involved.
+- **[SDL2](https://github.com/libsdl-org/SDL)** (zlib license) — window, input and audio layer used by gmrunner.
+- **[Droidtale](https://github.com/MrPowerGamerBR/Droidtale)** by **MrPowerGamerBR** — the 2015/2016 unofficial Undertale Android wrapper that inspired the native approach (GameMaker runner + your own `data.win`). Nothing was copied from it — it has no license, so it was used purely as inspiration and reference for the idea.
+- **[Winlator](https://github.com/brunodev85/winlator)** by **brunodev85** ([winlator.org](https://winlator.org)) — the base application the **v1.1** build is on (LGPL-2.1)
 - **GLIBC Patches** by [Termux Pacman](https://github.com/termux-pacman/glibc-packages)
 - **[Wine](https://www.winehq.org/)**
 - **Box86/Box64** by [ptitSeb](https://github.com/ptitSeb)
@@ -109,4 +147,5 @@ Everything that is not originally from this project:
 ## License
 
 - The application code is licensed under the **GNU LGPL-2.1** — the same license as [Winlator](https://github.com/brunodev85/winlator) (see [LICENSE](LICENSE)).
+- The **v2.0 native build** is an unmodified build of **[gmrunner](https://github.com/KliffDesaix/gmrunner)**, licensed under the **GNU GPL-3.0** (see its [LICENSE](https://github.com/KliffDesaix/gmrunner/blob/main/LICENSE)); its source is the upstream repository, and the license texts are shown inside the app under **Licenses**.
 - UNDERTALE © Toby Fox — not included, not affiliated, not licensed.
