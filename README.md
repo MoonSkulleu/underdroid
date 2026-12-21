@@ -30,7 +30,19 @@ The newest build runs UNDERTALE **natively** — no Wine, no Box64, no emulation
 /storage/emulated/0/UnderDroid
 ```
 
-Only `data.win` **and the `mus_*.ogg` files** are read (the `.exe` and DLLs are not needed, but leaving them there is harmless). The game appears in the app's list as **Undertale** — tap it to play. A subfolder works too (`UnderDroid/Undertale/`), and saves go to `UnderDroid/Saves/<game>/`; the runner's log is `gmrunner.log` in the UnderDroid folder.
+Only `data.win` **and the `mus_*.ogg` files** are read (the `.exe` and DLLs are not needed, but leaving them there is harmless). A subfolder works too (`UnderDroid/Undertale/`), and saves go to `UnderDroid/Saves/<game>/`; the runner's log is `gmrunner.log` in the UnderDroid folder.
+
+**First run (v2.0), step by step:**
+
+1. Install the APK and open **UnderDroid** — Android asks for **All files access**; allow it (that is what lets the app read the folder below).
+2. With any file manager, copy the game's files **into this folder** (create the folder first if it does not exist yet):
+
+   ```
+   /storage/emulated/0/UnderDroid
+   ```
+
+   The folder needs `data.win` (the game itself) and all the `mus_*.ogg` music files, **all together inside it**.
+3. Go back to UnderDroid — it finds the game (**Undertale**) and **starts it right away**. With more than one game it shows a list to pick from; with none, it shows these instructions on screen instead.
 
 > This is a **preview**. The v1.1 (Winlator-based) release stays available as the alternative. The modified runner's source is in [MoonSkulleu/underdroid-native](https://github.com/MoonSkulleu/underdroid-native) (GPL-3.0), and credits for this build are in [Credits](#credits).
 
