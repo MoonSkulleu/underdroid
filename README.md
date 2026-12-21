@@ -10,19 +10,20 @@ It is a customization of **[Winlator](https://github.com/brunodev85/winlator)** 
 
 > **⚠ The game is NOT included.** UNDERTALE is the copyrighted work of **[Toby Fox](https://undertale.com)**. This repository contains no game files whatsoever. You must own a legal copy of the game (for example, the Steam version) and copy its files onto your device yourself.
 
-## 🚀 Native version (v2.0)
+## 🚀 Native version (v2.1)
 
 The newest build runs UNDERTALE **natively** — no Wine, no Box64, no emulation layer at all. It is an Android build of **[gmrunner](https://github.com/KliffDesaix/gmrunner)** (GPL-3.0), an open-source runner that reads the game's own `data.win` and executes its GameMaker bytecode with a VM written from scratch (no YoYo Games code), skinned as UnderDroid: **same app name, same package (`com.moonskulleu.underdroid`), same icon and the same game folder** as v1.1.
 
-| | v1.1 (Winlator) | **v2.0 (native)** |
+| | v1.1 (Winlator) | **v2.1 (native)** |
 |---|---|---|
 | Size | ~185 MB | **~8 MB** |
 | Engine | Wine + Box64 (x86 emulation) | GameMaker bytecode VM, native ARM64 |
 | Graphics | Vulkan (driver-dependent) | OpenGL ES 2 — works on **any** GPU (Adreno, Mali, PowerVR) |
 | Touch controls | custom Undertale profile | built-in on-screen d-pad + buttons |
+| Controllers | — | **any physical pad** (Xbox, PlayStation, iPEGA, 8BitDo…) |
 | Game folder | `/storage/emulated/0/UnderDroid` | `/storage/emulated/0/UnderDroid` (same) |
 
-**Install:** grab `UnderDroid-v2.0.apk` from the [Releases page](../../releases). It is signed with the same key as v1.1 and has a higher version code, so it installs **right over v1.1** — your icon, app name and folder stay exactly the same (the old Wine data in the app's private storage can be freed afterwards with *Settings → Storage → Clear data*).
+**Install:** grab `UnderDroid-v2.1.apk` from the [Releases page](../../releases). It is signed with the same key as v1.1 and has a higher version code, so it installs **right over v1.1 or v2.0** — your icon, app name and folder stay exactly the same (the old Wine data in the app's private storage can be freed afterwards with *Settings → Storage → Clear data*).
 
 **Game files:** the same folder as before:
 
@@ -32,7 +33,7 @@ The newest build runs UNDERTALE **natively** — no Wine, no Box64, no emulation
 
 Only `data.win` **and the `mus_*.ogg` files** are read (the `.exe` and DLLs are not needed, but leaving them there is harmless). A subfolder works too (`UnderDroid/Undertale/`), and saves go to `UnderDroid/Saves/<game>/`; the runner's log is `gmrunner.log` in the UnderDroid folder.
 
-**First run (v2.0), step by step:**
+**First run, step by step:**
 
 1. Install the APK and open **UnderDroid** — Android asks for **All files access**; allow it (that is what lets the app read the folder below).
 2. With any file manager, copy the game's files **into this folder** (create the folder first if it does not exist yet):
@@ -43,11 +44,13 @@ Only `data.win` **and the `mus_*.ogg` files** are read (the `.exe` and DLLs are 
 
    The folder needs `data.win` (the game itself) and all the `mus_*.ogg` music files, **all together inside it**.
 3. Go back to UnderDroid — it finds the game (**Undertale**) and **starts it right away**. With more than one game it shows a list to pick from; with none, it shows these instructions on screen instead.
+4. *Optional — physical controller:* pair your pad (Bluetooth or USB) **in gamepad mode** — Xbox, PlayStation, iPEGA, 8BitDo and most others work out of the box. If a pad pairs as a keyboard (some iPEGA modes do), switch it to its gamepad/X-input mode and pair it again. The on-screen controls step aside while a pad is connected.
 
-**What v2.0 does:**
+**What it does:**
 
 - **Straight into the game** — opening the app starts UNDERTALE right away (with one game found; several games show a list to pick from, none shows the instructions above).
 - **Pixel on-screen controls** — a d-pad and the three keys **Z / X / C**, each labelled with the key it presses, drawn as the game draws its boxes: white outline, solid black, red when pressed.
+- **Physical controllers** — any pad connected to the phone drives the game: face buttons, d-pad, shoulders and sticks. Games that read the keyboard get the matching keys too (Z/X/C, arrows…), and **Start + Select** opens the in-game menu.
 - **Undertale-style menus** — black boxes with a white outline and a red selection, in a pixel font, in the launcher and in the in-game menu alike.
 - **In-game menu** — the floating button in the corner (or **Start + Select** on a controller) opens it: on-screen controls, per-controller button mapping, menu shortcut and **Exit game, which closes the whole app**.
 - **Same identity as v1.1** — same package, icon, name and game folder; it installs right over v1.1.
