@@ -10,9 +10,9 @@ It is a customization of **[Winlator](https://github.com/brunodev85/winlator)** 
 
 > **⚠ The game is NOT included.** UNDERTALE is the copyrighted work of **[Toby Fox](https://undertale.com)**. This repository contains no game files whatsoever. You must own a legal copy of the game (for example, the Steam version) and copy its files onto your device yourself.
 
-## 🚀 Native version (v2.0 preview)
+## 🚀 Native version (v2.0)
 
-The newest build runs UNDERTALE **natively** — no Wine, no Box64, no emulation layer at all. It is an Android build of **[gmrunner](https://github.com/KliffDesaix/gmrunner)** (GPL-3.0), an open-source runner that reads the game's own `data.win` and executes its GameMaker bytecode with a VM written from scratch (no YoYo Games code).
+The newest build runs UNDERTALE **natively** — no Wine, no Box64, no emulation layer at all. It is an Android build of **[gmrunner](https://github.com/KliffDesaix/gmrunner)** (GPL-3.0), an open-source runner that reads the game's own `data.win` and executes its GameMaker bytecode with a VM written from scratch (no YoYo Games code), skinned as UnderDroid: **same app name, same package (`com.moonskulleu.underdroid`), same icon and the same game folder** as v1.1.
 
 | | v1.1 (Winlator) | **v2.0 (native)** |
 |---|---|---|
@@ -20,18 +20,19 @@ The newest build runs UNDERTALE **natively** — no Wine, no Box64, no emulation
 | Engine | Wine + Box64 (x86 emulation) | GameMaker bytecode VM, native ARM64 |
 | Graphics | Vulkan (driver-dependent) | OpenGL ES 2 — works on **any** GPU (Adreno, Mali, PowerVR) |
 | Touch controls | custom Undertale profile | built-in on-screen d-pad + buttons |
+| Game folder | `/storage/emulated/0/UnderDroid` | `/storage/emulated/0/UnderDroid` (same) |
 
-**Install:** grab `UnderDroid-v2.0-native-preview.apk` from the [Releases page](../../releases) and install it (package `org.gmrunner.app`, currently unbranded).
+**Install:** grab `UnderDroid-v2.0.apk` from the [Releases page](../../releases). It is signed with the same key as v1.1 and has a higher version code, so it installs **right over v1.1** — your icon, app name and folder stay exactly the same (the old Wine data in the app's private storage can be freed afterwards with *Settings → Storage → Clear data*).
 
-**Game files:** copy `data.win` **and all the `mus_*.ogg` files** from your UNDERTALE folder into:
+**Game files:** the same folder as before:
 
 ```
-/storage/emulated/0/gmrunner/Undertale/
+/storage/emulated/0/UnderDroid
 ```
 
-Then open the app and tap the game in the list. Saves go to `Saves/Undertale/` next to the games, and the runner's log is `gmrunner.log` in the same folder.
+Only `data.win` **and the `mus_*.ogg` files** are read (the `.exe` and DLLs are not needed, but leaving them there is harmless). The game appears in the app's list as **Undertale** — tap it to play. A subfolder works too (`UnderDroid/Undertale/`), and saves go to `UnderDroid/Saves/<game>/`; the runner's log is `gmrunner.log` in the UnderDroid folder.
 
-> This is a **preview**: it is still the stock gmRunner branding, and it has not been tested on every device. The v1.1 (Winlator-based) release stays available as the stable alternative. Credits for this build are in [Credits](#credits).
+> This is a **preview**. The v1.1 (Winlator-based) release stays available as the alternative. The modified runner's source is in [MoonSkulleu/underdroid-native](https://github.com/MoonSkulleu/underdroid-native) (GPL-3.0), and credits for this build are in [Credits](#credits).
 
 ## Features
 
@@ -92,10 +93,11 @@ The side menu contains only: **Keyboard**, **Input Controls**, **Settings** and 
 ```
 
 ```bash
-# v2.0 (native build, from https://github.com/KliffDesaix/gmrunner, GPL-3.0)
+# v2.0 (native build, from https://github.com/MoonSkulleu/underdroid-native, GPL-3.0 —
+# a rebranded fork of https://github.com/KliffDesaix/gmrunner)
 # Requirements: Android SDK (compileSdk 36), NDK 26.3.11579264, CMake 3.22.1, JDK 17+
-git clone https://github.com/KliffDesaix/gmrunner.git
-cd gmrunner/third_party && curl -sLO https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz \
+git clone https://github.com/MoonSkulleu/underdroid-native.git
+cd underdroid-native/third_party && curl -sLO https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz \
   && tar xzf SDL2-2.32.10.tar.gz && mv SDL2-2.32.10 SDL2 && rm SDL2-2.32.10.tar.gz
 echo "sdk.dir=$HOME/Android/Sdk" > ../android/local.properties
 cd ../android && ./gradlew assembleRelease
@@ -147,5 +149,5 @@ Everything that is not originally from this project:
 ## License
 
 - The application code is licensed under the **GNU LGPL-2.1** — the same license as [Winlator](https://github.com/brunodev85/winlator) (see [LICENSE](LICENSE)).
-- The **v2.0 native build** is an unmodified build of **[gmrunner](https://github.com/KliffDesaix/gmrunner)**, licensed under the **GNU GPL-3.0** (see its [LICENSE](https://github.com/KliffDesaix/gmrunner/blob/main/LICENSE)); its source is the upstream repository, and the license texts are shown inside the app under **Licenses**.
+- The **v2.0 native build** is a rebranded build of **[gmrunner](https://github.com/KliffDesaix/gmrunner)**, licensed under the **GNU GPL-3.0** (see its [LICENSE](https://github.com/KliffDesaix/gmrunner/blob/main/LICENSE)); the modified source is published at **[MoonSkulleu/underdroid-native](https://github.com/MoonSkulleu/underdroid-native)**, and all license texts are shown inside the app under **Licenses**.
 - UNDERTALE © Toby Fox — not included, not affiliated, not licensed.
