@@ -44,9 +44,17 @@ Only `data.win` **and the `mus_*.ogg` files** are read (the `.exe` and DLLs are 
    The folder needs `data.win` (the game itself) and all the `mus_*.ogg` music files, **all together inside it**.
 3. Go back to UnderDroid — it finds the game (**Undertale**) and **starts it right away**. With more than one game it shows a list to pick from; with none, it shows these instructions on screen instead.
 
-> This is a **preview**. The v1.1 (Winlator-based) release stays available as the alternative. The modified runner's source is in [MoonSkulleu/underdroid-native](https://github.com/MoonSkulleu/underdroid-native) (GPL-3.0), and credits for this build are in [Credits](#credits).
+**What v2.0 does:**
 
-## Features
+- **Straight into the game** — opening the app starts UNDERTALE right away (with one game found; several games show a list to pick from, none shows the instructions above).
+- **Pixel on-screen controls** — a d-pad and the three keys **Z / X / C**, each labelled with the key it presses, drawn as the game draws its boxes: white outline, solid black, red when pressed.
+- **Undertale-style menus** — black boxes with a white outline and a red selection, in a pixel font, in the launcher and in the in-game menu alike.
+- **In-game menu** — the floating button in the corner (or **Start + Select** on a controller) opens it: on-screen controls, per-controller button mapping, menu shortcut and **Exit game, which closes the whole app**.
+- **Same identity as v1.1** — same package, icon, name and game folder; it installs right over v1.1.
+
+> v1.1 (the Winlator-based build) stays available as the alternative release. The modified runner's source is in [MoonSkulleu/underdroid-native](https://github.com/MoonSkulleu/underdroid-native) (GPL-3.0), and credits for this build are in [Credits](#credits).
+
+## Features (v1.1, Winlator)
 
 - **Auto-launch** — after the one-time setup, opening the app starts UNDERTALE right away. Nothing else is reachable: this port runs Undertale and only Undertale.
 - **Fullscreen** — the game fills the screen (aspect ratio preserved, with touch controls overlaid).
@@ -64,7 +72,7 @@ Only `data.win` **and the `mus_*.ogg` files** are read (the `.exe` and DLLs are 
 
 > The APK ships a single native architecture (`arm64-v8a`), which is the "universal" build for **all ARM64 Android devices** (Android 8.0+). Old 32-bit-only (armeabi-v7a) and x86/x86_64 devices are not supported, because the bundled Wine/Box64 libraries are built for ARM64 only.
 
-## How to use
+## How to use (v1.1, Winlator)
 
 1. **Install the APK** (from the [Releases page](../../releases), or build it yourself — see below).
 2. **Open UnderDroid** and grant **all** the requested permissions (storage, notifications).
@@ -85,15 +93,17 @@ Only `data.win` **and the `mus_*.ogg` files** are read (the `.exe` and DLLs are 
 
 ### In-game controls
 
+The same in both versions:
+
 | Control | Action |
 |---|---|
 | **D-pad** | Move / navigate menus |
 | **Z** | Confirm / interact |
 | **X** | Cancel / back (menu) |
 | **C** | Extra key (as on PC) |
-| **Back button** | Opens the side menu (keyboard, input controls, settings, exit) |
 
-The side menu contains only: **Keyboard**, **Input Controls**, **Settings** and **Exit** (Exit closes the whole app). The controls can be moved, resized or replaced at any time via **Input Controls**; the profile used by the shortcut is `Undertale` (profile id 5).
+- **v2.0**: the controls are drawn on screen as pixel boxes, labelled with the keys they press. The **floating button** in the corner — or **Start + Select** on a controller — opens the in-game menu: on-screen controls, per-controller button mapping, menu shortcut and **Exit game** (which closes the whole app).
+- **v1.1**: the **Back button** opens the side menu, which contains only **Keyboard**, **Input Controls**, **Settings** and **Exit** (Exit closes the whole app). The controls can be moved, resized or replaced at any time via **Input Controls**; the profile used by the shortcut is `Undertale` (profile id 5).
 
 ## Building from source
 
@@ -145,7 +155,7 @@ This project was developed with **[OpenCode](https://opencode.ai)**, an open-sou
 
 Everything that is not originally from this project:
 
-- **[gmrunner](https://github.com/KliffDesaix/gmrunner)** by **KliffDesaix** (GPL-3.0) — the open-source GameMaker `data.win` runner behind the **v2.0 native build**: its VM, graphics (OpenGL ES 2), audio, input and the Android launcher app. The v2.0 preview APK is an unmodified build of this project; no YoYo Games code is involved.
+- **[gmrunner](https://github.com/KliffDesaix/gmrunner)** by **KliffDesaix** (GPL-3.0) — the open-source GameMaker `data.win` runner behind the **v2.0 native build**: its VM, graphics (OpenGL ES 2), audio, input and the Android launcher app. The v2.0 APK is a rebranded fork of it — renamed to UnderDroid, re-themed in Undertale's style, with its own on-screen controls and menus; no YoYo Games code is involved.
 - **[SDL2](https://github.com/libsdl-org/SDL)** (zlib license) — window, input and audio layer used by gmrunner.
 - **[Droidtale](https://github.com/MrPowerGamerBR/Droidtale)** by **MrPowerGamerBR** — the 2015/2016 unofficial Undertale Android wrapper that inspired the native approach (GameMaker runner + your own `data.win`). Nothing was copied from it — it has no license, so it was used purely as inspiration and reference for the idea.
 - **[Winlator](https://github.com/brunodev85/winlator)** by **brunodev85** ([winlator.org](https://winlator.org)) — the base application the **v1.1** build is on (LGPL-2.1)
