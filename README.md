@@ -21,6 +21,7 @@ The newest build runs UNDERTALE **natively** — no Wine, no Box64, no emulation
 | Graphics | Vulkan (driver-dependent) | OpenGL ES 2 — works on **any** GPU (Adreno, Mali, PowerVR) |
 | Touch controls | custom Undertale profile | built-in on-screen d-pad + buttons |
 | Controllers | — | **any physical pad** (Xbox, PlayStation, iPEGA, 8BitDo…) |
+| Move / resize on-screen controls | Winlator *Input Controls* | **in-game menu**: *Move controls* (drag them) and *Touch size* (50%–200%) |
 | Game folder | `/storage/emulated/0/UnderDroid` | `/storage/emulated/0/UnderDroid` (same) |
 
 **Install:** grab `UnderDroid-v2.1.apk` from the [Releases page](../../releases). It is signed with the same key as v1.1 and has a higher version code, so it installs **right over v1.1 or v2.0** — your icon, app name and folder stay exactly the same (the old Wine data in the app's private storage can be freed afterwards with *Settings → Storage → Clear data*).
@@ -49,10 +50,10 @@ Only `data.win` **and the `mus_*.ogg` files** are read (the `.exe` and DLLs are 
 **What it does:**
 
 - **Straight into the game** — opening the app starts UNDERTALE right away (with one game found; several games show a list to pick from, none shows the instructions above).
-- **Pixel on-screen controls** — a d-pad and the three keys **Z / X / C**, each labelled with the key it presses, drawn as the game draws its boxes: white outline, solid black, red when pressed.
+- **Pixel on-screen controls** — a d-pad and the three keys **Z / X / C**, each labelled with the key it presses, drawn as the game draws its boxes: white outline, solid black, red when pressed. Their **position and size are yours to set** from the in-game menu (*Move controls* / *Touch size*).
 - **Physical controllers** — any pad connected to the phone drives the game: face buttons, d-pad, shoulders and sticks. Games that read the keyboard get the matching keys too (Z/X/C, arrows…), and **Start + Select** opens the in-game menu.
 - **Undertale-style menus** — black boxes with a white outline and a red selection, in a pixel font, in the launcher and in the in-game menu alike.
-- **In-game menu** — the floating button in the corner (or **Start + Select** on a controller) opens it: on-screen controls, per-controller button mapping, menu shortcut and **Exit game, which closes the whole app**.
+- **In-game menu** — the floating button in the corner (or **Start + Select** on a controller) opens it: on-screen controls (**move them by dragging, resize them**), per-controller button mapping, menu shortcut and **Exit game, which closes the whole app**.
 - **Same identity as v1.1** — same package, icon, name and game folder; it installs right over v1.1.
 
 > v1.1 (the Winlator-based build) stays available as the alternative release. The modified runner's source is in [MoonSkulleu/underdroid-native](https://github.com/MoonSkulleu/underdroid-native) (GPL-3.0), and credits for this build are in [Credits](#credits).
@@ -105,6 +106,7 @@ The same in both versions:
 | **X** | Cancel / back (menu) |
 | **C** | Extra key (as on PC) |
 
+- **v2.1**: physical controllers work out of the box (Xbox, PlayStation, iPEGA, 8BitDo…, in gamepad mode), and the on-screen controls can be **moved** and **resized** from the in-game menu: *Move controls* drags the d-pad or the Z/X/C cluster anywhere on the screen, *Touch size* changes their size from 50% to 200% (arrow left/right, or tap to step up). Everything is saved per game in `gmrunner.ini`.
 - **v2.0**: the controls are drawn on screen as pixel boxes, labelled with the keys they press. The **floating button** in the corner — or **Start + Select** on a controller — opens the in-game menu: on-screen controls, per-controller button mapping, menu shortcut and **Exit game** (which closes the whole app).
 - **v1.1**: the **Back button** opens the side menu, which contains only **Keyboard**, **Input Controls**, **Settings** and **Exit** (Exit closes the whole app). The controls can be moved, resized or replaced at any time via **Input Controls**; the profile used by the shortcut is `Undertale` (profile id 5).
 
