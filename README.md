@@ -2,6 +2,10 @@
   <img src="app/src/main/res/drawable-hdpi/logo.png" width="376" alt="UnderDroid" />
 </p>
 
+<p align="center">
+  <a href="https://moonskulleu.github.io/underdroid/"><b>🌐 Official website — download the latest release, guides and links</b></a>
+</p>
+
 # UnderDroid
 
 **UnderDroid** is the official Android launcher that runs your own copy of **UNDERTALE** on Android — fullscreen, with on-screen touch controls (D-pad + Z/X/C buttons) and no menus in the way: open the app and the game starts.
