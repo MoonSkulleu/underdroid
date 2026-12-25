@@ -202,10 +202,10 @@
   <p class="tag lang-pt">UNDERTALE, rodando de verdade no seu celular Android.</p>
 
   <div class="dialog" style="text-align:left">
-    <p class="lang-en">* Your own copy of UNDERTALE. Fullscreen, 60 FPS, no emulation, no Wine.</p>
-    <p class="lang-en">* On-screen D-pad + Z/X/C buttons, and any physical gamepad works too.</p>
-    <p class="lang-pt">* A sua própria cópia do UNDERTALE. Tela cheia, 60 FPS, sem emulação, sem Wine.</p>
-    <p class="lang-pt">* D-pad na tela + botões Z/X/C, e qualquer controle físico também funciona.</p>
+    <p class="lang-en">Your own copy of UNDERTALE. Fullscreen, 60 FPS, no emulation, no Wine.</p>
+    <p class="lang-en">On-screen D-pad + Z/X/C buttons, and any physical gamepad works too.</p>
+    <p class="lang-pt">A sua própria cópia do UNDERTALE. Tela cheia, 60 FPS, sem emulação, sem Wine.</p>
+    <p class="lang-pt">D-pad na tela + botões Z/X/C, e qualquer controle físico também funciona.</p>
     <p><span class="cursor">&#9829;</span></p>
   </div>
 
@@ -437,15 +437,11 @@
     });
 
     if (tags[0]) {
-      var label = document.getElementById("dl-label");
-      var labelPt = document.getElementById("dl-label-pt");
       var ver = document.getElementById("dl-version");
       var main = document.getElementById("download");
-      if (ver) ver.textContent = tags[0];
+      if (ver) ver.textContent = tags[0];  // label stays "DOWNLOAD LATEST"; the sub shows the tag
       if (main && notes && notes[0]) main.href = notes[0];
       else if (main) main.href = "https://github.com/MoonSkulleu/underdroid/releases/tag/" + tags[0];
-      if (label) label.textContent = "DOWNLOAD " + tags[0];
-      if (labelPt) labelPt.textContent = "BAIXAR " + tags[0];
     }
   }
 
