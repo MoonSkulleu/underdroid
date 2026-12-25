@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UnderDroid — UNDERTALE, natively on Android</title>
+<meta name="description" content="UnderDroid runs your own copy of UNDERTALE on Android — fullscreen, native, with on-screen touch controls and full gamepad support.">
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #ffffff;
+    --black: #000000;
+    --red: #ff0000;
+    --yellow: #ffd900;
+    --gray: #a0a0a0;
+    --border: 4px solid var(--white);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'VT323', monospace;
+    font-size: 22px;
+    line-height: 1.5;
+    image-rendering: pixelated;
+    -webkit-font-smoothing: none;
+  }
+  ::selection { background: var(--red); color: var(--black); }
+
+  /* ---------- layout ---------- */
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+  section { padding: 48px 0; }
+
+  h1, h2, h3, .pixel { font-family: 'Press Start 2P', monospace; }
+  h2 {
+    font-size: 20px;
+    margin-bottom: 24px;
+    color: var(--white);
+    text-align: center;
+  }
+  h2::before { content: "❤ "; color: var(--red); }
+  a { color: var(--yellow); text-decoration: none; }
+  a:hover { color: var(--red); }
+
+  /* ---------- dialogue box (Undertale style) ---------- */
+  .dialog {
+    background: var(--black);
+    border: var(--border);
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+  .dialog p::before { content: "* "; color: var(--white); }
+  .dialog p + p { margin-top: 10px; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-block;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 16px;
+    color: var(--white);
+    background: var(--black);
+    border: var(--border);
+    padding: 20px 28px;
+    cursor: pointer;
+    text-align: center;
+    transition: color .1s;
+    line-height: 1.6;
+  }
+  .btn:hover, .btn:focus { color: var(--yellow); outline: none; }
+  .btn .heart { color: var(--red); }
+  .btn-big { font-size: 20px; padding: 26px 40px; display: block; }
+  .btn-sub { display: block; font-size: 11px; color: var(--gray); margin-top: 10px; border: none; padding: 0; cursor: default; }
+  .btn-sub:hover { color: var(--gray); }
+
+  /* ---------- hero ---------- */
+  .hero { text-align: center; padding-top: 40px; }
+  .hero img.logo { width: 220px; max-width: 60vw; margin-bottom: 8px; }
+  .hero h1 {
+    font-size: 34px;
+    letter-spacing: 4px;
+    margin: 8px 0 4px;
+  }
+  .hero .tag { color: var(--gray); font-size: 20px; margin-bottom: 12px; }
+  .cursor { color: var(--red); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--black);
+    border-bottom: var(--border);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+    padding: 10px 8px;
+  }
+  nav a, nav button {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--white);
+    background: none; border: none;
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+  nav a:hover, nav button:hover { color: var(--yellow); }
+  nav .lang { color: var(--red); border: 2px solid var(--white); }
+
+  /* ---------- releases ---------- */
+  #releases-list { list-style: none; }
+  #releases-list li {
+    border: var(--border);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+    justify-content: space-between;
+  }
+  #releases-list .tag { font-family: 'Press Start 2P', monospace; font-size: 14px; }
+  #releases-list .date { color: var(--gray); font-size: 18px; }
+  #releases-list .latest-badge {
+    font-family: 'Press Start 2P', monospace; font-size: 9px;
+    background: var(--red); color: var(--black); padding: 4px 8px;
+  }
+  #releases-list a.dl {
+    font-family: 'Press Start 2P', monospace; font-size: 12px;
+    border: 2px solid var(--white); padding: 10px 14px; color: var(--white);
+  }
+  #releases-list a.dl:hover { color: var(--yellow); border-color: var(--yellow); }
+  #releases-status { color: var(--gray); text-align: center; }
+
+  /* ---------- steps / lists ---------- */
+  .steps { list-style: none; counter-reset: step; }
+  .steps li {
+    counter-increment: step;
+    border-left: 4px solid var(--red);
+    padding: 8px 0 8px 18px;
+    margin-bottom: 14px;
+  }
+  .steps li::before {
+    content: counter(step) ".";
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px; color: var(--red);
+    display: block; margin-bottom: 6px;
+  }
+  code {
+    font-family: 'VT323', monospace;
+    background: var(--white); color: var(--black);
+    padding: 0 6px; font-size: 20px;
+    word-break: break-all;
+  }
+
+  /* ---------- links grid ---------- */
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .links .btn { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 24px 16px; }
+  .links .sub { font-family: 'VT323', monospace; font-size: 18px; color: var(--gray); }
+
+  /* ---------- footer ---------- */
+  footer {
+    border-top: var(--border);
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--gray);
+    font-size: 18px;
+  }
+  footer .heart { color: var(--red); }
+
+  .lang-pt { display: none; }
+  body.pt .lang-en { display: none; }
+  body.pt .lang-pt { display: block; }
+  body.pt span.lang-pt { display: inline; }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 24px; }
+    h2 { font-size: 15px; }
+    .btn-big { font-size: 14px; padding: 20px 24px; }
+    body { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#download" class="lang-en">DOWNLOAD</a>
+  <a href="#download" class="lang-pt">BAIXAR</a>
+  <a href="#releases" class="lang-en">RELEASES</a>
+  <a href="#releases" class="lang-pt">VERSÕES</a>
+  <a href="#how" class="lang-en">HOW IT WORKS</a>
+  <a href="#how" class="lang-pt">COMO FUNCIONA</a>
+  <a href="#made" class="lang-en">HOW IT'S MADE</a>
+  <a href="#made" class="lang-pt">COMO FOI FEITO</a>
+  <a href="#links" class="lang-en">LINKS</a>
+  <a href="#links" class="lang-pt">LINKS</a>
+  <button class="lang" id="lang-btn" type="button">PT / EN</button>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero wrap">
+  <img class="logo" src="logo.png" alt="UnderDroid logo">
+  <h1>UNDERDROID</h1>
+  <p class="tag lang-en">UNDERTALE, running natively on your Android phone.</p>
+  <p class="tag lang-pt">UNDERTALE, rodando de verdade no seu celular Android.</p>
+
+  <div class="dialog" style="text-align:left">
+    <p class="lang-en">* Your own copy of UNDERTALE. Fullscreen, 60 FPS, no emulation, no Wine.</p>
+    <p class="lang-en">* On-screen D-pad + Z/X/C buttons, and any physical gamepad works too.</p>
+    <p class="lang-pt">* A sua própria cópia do UNDERTALE. Tela cheia, 60 FPS, sem emulação, sem Wine.</p>
+    <p class="lang-pt">* D-pad na tela + botões Z/X/C, e qualquer controle físico também funciona.</p>
+    <p><span class="cursor">&#9829;</span></p>
+  </div>
+
+  <a class="btn btn-big" id="download" href="https://github.com/MoonSkulleu/underdroid/releases/latest" target="_blank" rel="noopener">
+    <span class="heart">&#9829;</span>
+    <span id="dl-label" class="lang-en">DOWNLOAD LATEST</span>
+    <span id="dl-label-pt" class="lang-pt">BAIXAR ÚLTIMA VERSÃO</span>
+    <span class="btn-sub" id="dl-version">v2.1.4</span>
+  </a>
+
+  <p style="margin-top:18px">
+    <a href="#releases" class="lang-en">&#9660; see older releases</a>
+    <a href="#releases" class="lang-pt">&#9660; ver versões antigas</a>
+  </p>
+</header>
+
+<!-- ================= RELEASES ================= -->
+<section id="releases" class="wrap">
+  <h2><span class="lang-en">RELEASES</span><span class="lang-pt">VERSÕES</span></h2>
+  <ul id="releases-list"></ul>
+  <p id="releases-status" class="lang-en">Loading releases from GitHub...</p>
+  <p id="releases-status-pt" class="lang-pt">Carregando versões do GitHub...</p>
+  <p style="text-align:center; margin-top:8px">
+    <a href="https://github.com/MoonSkulleu/underdroid/releases" target="_blank" rel="noopener" class="lang-en">&#8594; all releases on GitHub</a>
+    <a href="https://github.com/MoonSkulleu/underdroid/releases" target="_blank" rel="noopener" class="lang-pt">&#8594; todas as releases no GitHub</a>
+  </p>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section id="how" class="wrap">
+  <h2><span class="lang-en">HOW IT WORKS</span><span class="lang-pt">COMO FUNCIONA</span></h2>
+
+  <div class="dialog lang-en">
+    <p>UnderDroid is a <b>native runner</b>, not an emulator. There is no Windows, no Wine and
+    no Box86/Box64 involved — the app is a small C++ program built with SDL2 that reads the
+    game's own <code>data.win</code> file and executes it directly on your phone.</p>
+    <p>When you open UnderDroid, it:</p>
+  </div>
+  <div class="dialog lang-pt">
+    <p>UnderDroid é um <b>runner nativo</b>, não um emulador. Não tem Windows, não tem Wine e
+    não tem Box86/Box64 — o app é um programa pequeno em C++ feito com SDL2 que lê o arquivo
+    <code>data.win</code> do jogo e executa ele direto no seu celular.</p>
+    <p>Quando você abre o UnderDroid, ele:</p>
+  </div>
+
+  <ol class="steps lang-en">
+    <li><b>Finds your game</b> — scans <code>/storage/emulated/0/UnderDroid</code> for <code>data.win</code> and the music files you copied there.</li>
+    <li><b>Parses it</b> — reads the GameMaker data file (rooms, sprites, code bytecode) in about half a second.</li>
+    <li><b>Runs it</b> — executes the game's bytecode in its own interpreter, rendering with OpenGL ES 2 and playing audio through OpenSL — at full speed, on the GPU of your phone.</li>
+    <li><b>Maps your input</b> — on-screen touch controls (draggable, resizable), plus any Bluetooth/USB gamepad: Xbox, PlayStation, iPEGA, 8BitDo and more work out of the box.</li>
+  </ol>
+  <ol class="steps lang-pt">
+    <li><b>Acha o jogo</b> — procura <code>data.win</code> e os arquivos de música em <code>/storage/emulated/0/UnderDroid</code>.</li>
+    <li><b>Lê o arquivo</b> — interpreta o arquivo de dados do GameMaker (salas, sprites, código) em meio segundo.</li>
+    <li><b>Roda o jogo</b> — executa o bytecode do jogo no próprio interpretador, desenhando com OpenGL ES 2 e tocando o áudio pelo OpenSL — em velocidade total, na GPU do seu celular.</li>
+    <li><b>Mapeia os controles</b> — controles na tela (arrastáveis e redimensionáveis), além de qualquer controle Bluetooth/USB: Xbox, PlayStation, iPEGA, 8BitDo e mais funcionam direto.</li>
+  </ol>
+
+  <div class="dialog lang-en">
+    <p>The APK is around 8 MB — because it contains a runner, not a game. Everything else is
+    already on your phone.</p>
+    <p><b>The game is NOT included.</b> UNDERTALE is the copyrighted work of
+    <a href="https://undertale.com" target="_blank" rel="noopener">Toby Fox</a>. You must own a
+    legal copy (for example, the Steam version) and copy its files onto the device yourself.</p>
+  </div>
+  <div class="dialog lang-pt">
+    <p>O APK tem cerca de 8 MB — porque ele contém um runner, não um jogo. O resto já está no
+    seu celular.</p>
+    <p><b>O jogo NÃO está incluído.</b> UNDERTALE é obra protegida de
+    <a href="https://undertale.com" target="_blank" rel="noopener">Toby Fox</a>. Você precisa ter
+    uma cópia legal (por exemplo, a versão do Steam) e copiar os arquivos para o aparelho você
+    mesmo.</p>
+  </div>
+</section>
+
+<!-- ================= HOW IT'S MADE ================= -->
+<section id="made" class="wrap">
+  <h2><span class="lang-en">HOW IT'S MADE</span><span class="lang-pt">COMO FOI FEITO</span></h2>
+
+  <div class="dialog lang-en">
+    <p>UnderDroid is a rebranded fork of
+    <a href="https://github.com/KliffDesaix/gmrunner" target="_blank" rel="noopener">gmrunner</a>
+    by KliffDesaix (GPL-3.0) — an open-source GameMaker runner. The fork keeps its engine and
+    adds the Android side: the launcher, the first-run setup wizard, the Undertale-style menu,
+    the on-screen controls and the gamepad layer.</p>
+    <p>The whole thing is written in <b>C++ with SDL2</b>, built with CMake + Gradle. The
+    important parts:</p>
+    <p>• <b>Runner</b> — parses <code>data.win</code> and executes GameMaker bytecode.<br>
+       <b>Renderer</b> — OpenGL ES 2, batching sprites the way the original did.<br>
+       <b>Input</b> — touch, keyboard and gamepad unified into one layer (SDL2 gamecontroller).<br>
+       <b>Launcher</b> — native Android activity that finds your game and starts it fullscreen.</p>
+    <p>Bugs are hunted the honest way: play, grab <code>gmrunner.log</code>, read the input
+    events, fix, repeat. That is how the accelerometer ghost-input was found and cut off at the
+    source — the player suggested disabling it in SDL, and that became v2.1.4.</p>
+    <p>Everything is open source — you can read every line on GitHub.</p>
+  </div>
+  <div class="dialog lang-pt">
+    <p>UnderDroid é um fork re-brandeado do
+    <a href="https://github.com/KliffDesaix/gmrunner" target="_blank" rel="noopener">gmrunner</a>
+    de KliffDesaix (GPL-3.0) — um runner de GameMaker open source. O fork mantém o motor e
+    adiciona o lado Android: o launcher, o assistente de primeira execução, o menu estilo
+    Undertale, os controles na tela e a camada de gamepad.</p>
+    <p>Tudo escrito em <b>C++ com SDL2</b>, compilado com CMake + Gradle. As partes
+    importantes:</p>
+    <p>• <b>Runner</b> — lê o <code>data.win</code> e executa o bytecode do GameMaker.<br>
+       <b>Renderizador</b> — OpenGL ES 2, agrupando os sprites como o original fazia.<br>
+       <b>Entrada</b> — toque, teclado e controle unificados em uma camada só (SDL2 gamecontroller).<br>
+       <b>Launcher</b> — activity nativa do Android que acha o jogo e abre em tela cheia.</p>
+    <p>Bugs são caçados do jeito honesto: joga, pega o <code>gmrunner.log</code>, lê os eventos
+    de input, conserta, repete. Foi assim que o "input fantasma" do acelerômetro foi encontrado
+    e cortado na raiz — quem teve a ideia de desativá-lo no SDL foi o próprio jogador, e isso
+    virou a v2.1.4.</p>
+    <p>Tudo é open source — você pode ler cada linha no GitHub.</p>
+  </div>
+
+  <div class="dialog">
+    <p class="lang-en"><b>Credits:</b> gmrunner by <a href="https://github.com/KliffDesaix" target="_blank" rel="noopener">KliffDesaix</a> (GPL-3.0) • UnderDroid by <b>MoonSkulleu</b> • built with <b>OpenCode + MiMo-V2.6-Flash</b> • UNDERTALE by Toby Fox.</p>
+    <p class="lang-pt"><b>Créditos:</b> gmrunner de <a href="https://github.com/KliffDesaix" target="_blank" rel="noopener">KliffDesaix</a> (GPL-3.0) • UnderDroid por <b>MoonSkulleu</b> • feito com <b>OpenCode + MiMo-V2.6-Flash</b> • UNDERTALE de Toby Fox.</p>
+  </div>
+</section>
+
+<!-- ================= FIRST RUN ================= -->
+<section id="first-run" class="wrap">
+  <h2><span class="lang-en">FIRST RUN</span><span class="lang-pt">PRIMEIRA VEZ</span></h2>
+  <ol class="steps lang-en">
+    <li>Install <code>UnderDroid-v2.1.4.apk</code> and open <b>UnderDroid</b> — allow <b>All files access</b> when Android asks.</li>
+    <li>With any file manager, copy your game's files into <code>/storage/emulated/0/UnderDroid</code> (create the folder first). Only <code>data.win</code> and the <code>mus_*.ogg</code> files are needed.</li>
+    <li>Go back to UnderDroid — it finds the game and <b>starts it right away</b>.</li>
+    <li><i>Optional:</i> pair a physical gamepad (Bluetooth or USB) — it works automatically.</li>
+  </ol>
+  <ol class="steps lang-pt">
+    <li>Instale o <code>UnderDroid-v2.1.4.apk</code> e abra o <b>UnderDroid</b> — permita <b>Acesso a todos os arquivos</b> quando o Android pedir.</li>
+    <li>Com qualquer gerenciador de arquivos, copie os arquivos do jogo para <code>/storage/emulated/0/UnderDroid</code> (crie a pasta antes). Só o <code>data.win</code> e os arquivos <code>mus_*.ogg</code> são necessários.</li>
+    <li>Volte para o UnderDroid — ele acha o jogo e <b>abre na hora</b>.</li>
+    <li><i>Opcional:</i> pareie um controle físico (Bluetooth ou USB) — ele funciona automaticamente.</li>
+  </ol>
+</section>
+
+<!-- ================= LINKS ================= -->
+<section id="links" class="wrap">
+  <h2>LINKS</h2>
+  <div class="links">
+    <a class="btn" href="https://github.com/MoonSkulleu/underdroid" target="_blank" rel="noopener">
+      <span>&#9829; GITHUB</span>
+      <span class="sub lang-en">source code &amp; releases</span>
+      <span class="sub lang-pt">código-fonte &amp; releases</span>
+    </a>
+    <a class="btn" href="https://www.youtube.com/@MoonSkull_tutoriais" target="_blank" rel="noopener">
+      <span>&#9829; YOUTUBE</span>
+      <span class="sub">@MoonSkull_tutoriais</span>
+    </a>
+    <a class="btn" href="https://discord.com/invite/PvexJcs33Y" target="_blank" rel="noopener">
+      <span>&#9829; DISCORD</span>
+      <span class="sub lang-en">come chat with us</span>
+      <span class="sub lang-pt">venha conversar com a gente</span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p><span class="heart">&#9829;</span> UnderDroid — by MoonSkulleu <span class="heart">&#9829;</span></p>
+  <p class="lang-en">Not affiliated with Toby Fox or 8bear. UNDERTALE &copy; Toby Fox — game not included.</p>
+  <p class="lang-pt">Não afiliado a Toby Fox ou 8bear. UNDERTALE &copy; Toby Fox — jogo não incluído.</p>
+  <p class="lang-en">Built with OpenCode + MiMo-V2.6-Flash. Fork of gmrunner (GPL-3.0).</p>
+  <p class="lang-pt">Feito com OpenCode + MiMo-V2.6-Flash. Fork do gmrunner (GPL-3.0).</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- language toggle ---------- */
+  var body = document.body;
+  try {
+    if (localStorage.getItem("ud-lang") === "pt") body.classList.add("pt");
+  } catch (e) {}
+  document.getElementById("lang-btn").addEventListener("click", function () {
+    body.classList.toggle("pt");
+    try { localStorage.setItem("ud-lang", body.classList.contains("pt") ? "pt" : "en"); } catch (e) {}
+  });
+
+  /* ---------- releases from the GitHub API (fallback: v2.1.4) ---------- */
+  var FALLBACK = ["v2.1.4", "v2.1.3", "v2.1.2", "v2.1.1", "v2.1", "v2.0", "v1.1", "v1.0"];
+  var APK = "https://github.com/MoonSkulleu/underdroid/releases/download/";
+
+  function apkUrl(tag) { return APK + tag + "/UnderDroid-" + tag + ".apk"; }
+
+  function render(tags, dates, notes) {
+    var list = document.getElementById("releases-list");
+    var statusEn = document.getElementById("releases-status");
+    var statusPt = document.getElementById("releases-status-pt");
+    if (statusEn) statusEn.remove();
+    if (statusPt) statusPt.remove();
+    list.innerHTML = "";
+    tags.forEach(function (tag, i) {
+      var li = document.createElement("li");
+
+      var left = document.createElement("span");
+      var t = document.createElement("span");
+      t.className = "tag";
+      t.textContent = tag;
+      left.appendChild(t);
+      if (i === 0) {
+        var badge = document.createElement("span");
+        badge.className = "latest-badge";
+        badge.textContent = "LATEST";
+        left.appendChild(badge);
+      }
+      if (dates && dates[i]) {
+        var d = document.createElement("span");
+        d.className = "date";
+        d.textContent = " — " + dates[i];
+        left.appendChild(d);
+      }
+      li.appendChild(left);
+
+      var right = document.createElement("span");
+      right.style.display = "flex";
+      right.style.gap = "10px";
+      var dl = document.createElement("a");
+      dl.className = "dl";
+      dl.href = notes && notes[i] ? notes[i] : ("https://github.com/MoonSkulleu/underdroid/releases/tag/" + tag);
+      dl.target = "_blank";
+      dl.rel = "noopener";
+      dl.textContent = "\u2B07 " + tag + ".apk";
+      right.appendChild(dl);
+      li.appendChild(right);
+      list.appendChild(li);
+    });
+
+    if (tags[0]) {
+      var label = document.getElementById("dl-label");
+      var labelPt = document.getElementById("dl-label-pt");
+      var ver = document.getElementById("dl-version");
+      var main = document.getElementById("download");
+      if (ver) ver.textContent = tags[0];
+      if (main && notes && notes[0]) main.href = notes[0];
+      else if (main) main.href = "https://github.com/MoonSkulleu/underdroid/releases/tag/" + tags[0];
+      if (label) label.textContent = "DOWNLOAD " + tags[0];
+      if (labelPt) labelPt.textContent = "BAIXAR " + tags[0];
+    }
+  }
+
+  fetch("https://api.github.com/repos/MoonSkulleu/underdroid/releases?per_page=30")
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rels) {
+      var tags = [], dates = [], notes = [];
+      rels.forEach(function (rel) {
+        var hasApk = (rel.assets || []).some(function (a) { return /\.apk$/i.test(a.name); });
+        if (!hasApk) return;
+        tags.push(rel.tag_name);
+        dates.push(rel.published_at ? rel.published_at.slice(0, 10) : "");
+        notes.push(rel.html_url);
+      });
+      if (!tags.length) throw new Error("no releases");
+      render(tags, dates, notes);
+    })
+    .catch(function () {
+      render(FALLBACK, null, null);  // static fallback: pattern UnderDroid-{tag}.apk
+    });
+})();
+</script>
+</body>
+</html>
