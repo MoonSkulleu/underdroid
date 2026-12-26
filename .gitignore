@@ -18,4 +18,6 @@ local.properties
 Undertale - Steam 4279148/
 images.png
 *.apk
+# ...except the release copies served directly by the website (docs/)
+!docs/downloads/*.apk
 *.hprof
