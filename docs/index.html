@@ -390,20 +390,15 @@
   /* ---------- releases: downloads start right on this site (fallback: static list) ---------- */
   var FALLBACK = ["v2.1.4", "v1.1", "v1.0"];
   var REMOTE = "https://github.com/MoonSkulleu/underdroid/releases/download/";
+  // Tags whose APK is copied into docs/downloads/ and served by this site itself.
+  // (The old Winlator builds are ~185 MB — over GitHub's 100 MB per-file limit — so they
+  // can only live on the release assets, but their direct URLs download without ever
+  // opening a GitHub page.)
+  var HOSTED = ["v2.1.4"];
 
-  function localUrl(tag) { return "downloads/UnderDroid-" + tag + ".apk"; }
-  function remoteUrl(tag, asset) {
-    // Direct asset URL: the browser downloads the file immediately — no GitHub page opens.
+  function hrefFor(tag, asset) {
+    if (HOSTED.indexOf(tag) >= 0) return "downloads/UnderDroid-" + tag + ".apk";
     return asset || (REMOTE + tag + "/UnderDroid-" + tag + ".apk");
-  }
-
-  // Prefer the copy hosted on this site; fall back to the release asset. The old Winlator
-  // builds (~185 MB) exceed GitHub's 100 MB per-file limit, so they can only live on the
-  // release assets — but they still download without ever leaving this page.
-  function resolve(tag, asset) {
-    return fetch(localUrl(tag), { method: "HEAD" })
-      .then(function (r) { return r.ok ? localUrl(tag) : remoteUrl(tag, asset); })
-      .catch(function () { return remoteUrl(tag, asset); });
   }
 
   function render(items) {
@@ -461,20 +456,16 @@
         items.push({
           tag: rel.tag_name,
           date: rel.published_at ? rel.published_at.slice(0, 10) : "",
-          asset: apk.browser_download_url
+          href: hrefFor(rel.tag_name, apk.browser_download_url)
         });
       });
       if (!items.length) throw new Error("no releases");
-      return Promise.all(items.map(function (it) {
-        return resolve(it.tag, it.asset).then(function (href) { it.href = href; return it; });
-      }));
+      return items;
     })
-    .then(render)
     .catch(function () {
-      Promise.all(FALLBACK.map(function (tag) {
-        return resolve(tag, null).then(function (href) { return { tag: tag, date: "", href: href }; });
-      })).then(render);
-    });
+      return FALLBACK.map(function (tag) { return { tag: tag, date: "", href: hrefFor(tag, null) }; });
+    })
+    .then(render);
 })();
 </script>
 </body>
