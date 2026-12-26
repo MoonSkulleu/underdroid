@@ -8,17 +8,17 @@
 
 # UnderDroid
 
-**UnderDroid** is the official Android launcher that runs your own copy of **UNDERTALE** on Android — fullscreen, with on-screen touch controls (D-pad + Z/X/C buttons) and no menus in the way: open the app and the game starts.
+**UnderDroid** runs your own copy of **UNDERTALE** on Android — fullscreen, at 60 FPS, with on-screen touch controls (D-pad + Z/X/C buttons) and support for any physical gamepad: open the app and the game starts.
 
-It is a customization of **[Winlator](https://github.com/brunodev85/winlator)** — an Android application that runs Windows (x86_64) applications using Wine and Box86/Box64 — with a first-run setup wizard, a ready-made Undertale controls profile, a custom main menu and a new look.
+It is a **native runner** — no Windows, no Wine, no Box86/Box64 and no emulation layer at all. The current version (**v2.1.4**) is a small (~8 MB) C++/SDL2 app, an Android build of **[gmrunner](https://github.com/KliffDesaix/gmrunner)** (GPL-3.0), that reads the game's own `data.win` and executes its GameMaker bytecode directly on your phone. The older v1.x releases were based on **[Winlator](https://github.com/brunodev85/winlator)** and are kept available as legacy builds.
 
 > **⚠ The game is NOT included.** UNDERTALE is the copyrighted work of **[Toby Fox](https://undertale.com)**. This repository contains no game files whatsoever. You must own a legal copy of the game (for example, the Steam version) and copy its files onto your device yourself.
 
-## 🚀 Native version (v2.1)
+## 🚀 Native version (v2.1.4)
 
-The newest build runs UNDERTALE **natively** — no Wine, no Box64, no emulation layer at all. It is an Android build of **[gmrunner](https://github.com/KliffDesaix/gmrunner)** (GPL-3.0), an open-source runner that reads the game's own `data.win` and executes its GameMaker bytecode with a VM written from scratch (no YoYo Games code), skinned as UnderDroid: **same app name, same package (`com.moonskulleu.underdroid`), same icon and the same game folder** as v1.1.
+The current build runs UNDERTALE **natively** — no Wine, no Box64, no emulation layer at all. It is an Android build of **[gmrunner](https://github.com/KliffDesaix/gmrunner)** (GPL-3.0), an open-source runner that reads the game's own `data.win` and executes its GameMaker bytecode with a VM written from scratch (no YoYo Games code), skinned as UnderDroid: **same app name, same package (`com.moonskulleu.underdroid`), same icon and the same game folder** as the older releases.
 
-| | v1.1 (Winlator) | **v2.1 (native)** |
+| | v1.1 (Winlator) | **v2.1.4 (native)** |
 |---|---|---|
 | Size | ~185 MB | **~8 MB** |
 | Engine | Wine + Box64 (x86 emulation) | GameMaker bytecode VM, native ARM64 |
@@ -26,9 +26,10 @@ The newest build runs UNDERTALE **natively** — no Wine, no Box64, no emulation
 | Touch controls | custom Undertale profile | built-in on-screen d-pad + buttons |
 | Controllers | — | **any physical pad** (Xbox, PlayStation, iPEGA, 8BitDo…) |
 | Move / resize on-screen controls | Winlator *Input Controls* | **in-game menu**: *Move controls* (drag them) and *Touch size* (50%–200%) |
+| Ghost input (accelerometer) | — | **fixed in v2.1.4** — the tilt sensor is never exposed to the game as a controller |
 | Game folder | `/storage/emulated/0/UnderDroid` | `/storage/emulated/0/UnderDroid` (same) |
 
-**Install:** grab `UnderDroid-v2.1.apk` from the [Releases page](../../releases). It is signed with the same key as v1.1 and has a higher version code, so it installs **right over v1.1 or v2.0** — your icon, app name and folder stay exactly the same (the old Wine data in the app's private storage can be freed afterwards with *Settings → Storage → Clear data*).
+**Install:** grab `UnderDroid-v2.1.4.apk` from the [official website](https://moonskulleu.github.io/underdroid/) (the download starts right on the site) or from the [Releases page](../../releases). It is signed with the same key as the older builds and has a higher version code, so it installs **right over any previous UnderDroid** — your icon, app name and folder stay exactly the same (leftover Wine data from v1.x can be freed afterwards with *Settings → Storage → Clear data*).
 
 **Game files:** the same folder as before:
 
@@ -74,11 +75,12 @@ Only `data.win` **and the `mus_*.ogg` files** are read (the `.exe` and DLLs are 
 
 ## Requirements
 
-- Android 8.0 or newer (API 26+), **ARM64 (arm64-v8a)** device with Vulkan support — that is virtually every phone and tablet sold in the last years
+- Android 8.0 or newer (API 26+), **ARM64 (arm64-v8a)** device — that is virtually every phone and tablet sold in the last years
+- Any GPU — the native build renders with **OpenGL ES 2** (only the legacy v1.1/Winlator build needs Vulkan)
 - Your own legally obtained copy of UNDERTALE
 - Storage permission (requested as soon as the app opens)
 
-> The APK ships a single native architecture (`arm64-v8a`), which is the "universal" build for **all ARM64 Android devices** (Android 8.0+). Old 32-bit-only (armeabi-v7a) and x86/x86_64 devices are not supported, because the bundled Wine/Box64 libraries are built for ARM64 only.
+> The APK ships a single native architecture (`arm64-v8a`), which is the "universal" build for **all ARM64 Android devices** (Android 8.0+). Old 32-bit-only (armeabi-v7a) and x86/x86_64 devices are not supported (the legacy v1.1 build's Wine/Box64 libraries are also ARM64-only).
 
 ## How to use (v1.1, Winlator)
 

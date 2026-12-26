@@ -209,7 +209,7 @@
     <p><span class="cursor">&#9829;</span></p>
   </div>
 
-  <a class="btn btn-big" id="download" href="https://github.com/MoonSkulleu/underdroid/releases/latest" target="_blank" rel="noopener">
+  <a class="btn btn-big" id="download" href="downloads/UnderDroid-v2.1.4.apk">
     <span class="heart">&#9829;</span>
     <span id="dl-label" class="lang-en">DOWNLOAD LATEST</span>
     <span id="dl-label-pt" class="lang-pt">BAIXAR ÚLTIMA VERSÃO</span>
@@ -387,26 +387,39 @@
     try { localStorage.setItem("ud-lang", body.classList.contains("pt") ? "pt" : "en"); } catch (e) {}
   });
 
-  /* ---------- releases from the GitHub API (fallback: v2.1.4) ---------- */
+  /* ---------- releases: downloads start right on this site (fallback: static list) ---------- */
   var FALLBACK = ["v2.1.4", "v1.1", "v1.0"];
-  var APK = "https://github.com/MoonSkulleu/underdroid/releases/download/";
+  var REMOTE = "https://github.com/MoonSkulleu/underdroid/releases/download/";
 
-  function apkUrl(tag) { return APK + tag + "/UnderDroid-" + tag + ".apk"; }
+  function localUrl(tag) { return "downloads/UnderDroid-" + tag + ".apk"; }
+  function remoteUrl(tag, asset) {
+    // Direct asset URL: the browser downloads the file immediately — no GitHub page opens.
+    return asset || (REMOTE + tag + "/UnderDroid-" + tag + ".apk");
+  }
 
-  function render(tags, dates, notes) {
+  // Prefer the copy hosted on this site; fall back to the release asset. The old Winlator
+  // builds (~185 MB) exceed GitHub's 100 MB per-file limit, so they can only live on the
+  // release assets — but they still download without ever leaving this page.
+  function resolve(tag, asset) {
+    return fetch(localUrl(tag), { method: "HEAD" })
+      .then(function (r) { return r.ok ? localUrl(tag) : remoteUrl(tag, asset); })
+      .catch(function () { return remoteUrl(tag, asset); });
+  }
+
+  function render(items) {
     var list = document.getElementById("releases-list");
     var statusEn = document.getElementById("releases-status");
     var statusPt = document.getElementById("releases-status-pt");
     if (statusEn) statusEn.remove();
     if (statusPt) statusPt.remove();
     list.innerHTML = "";
-    tags.forEach(function (tag, i) {
+    items.forEach(function (item, i) {
       var li = document.createElement("li");
 
       var left = document.createElement("span");
       var t = document.createElement("span");
       t.className = "tag";
-      t.textContent = tag;
+      t.textContent = item.tag;
       left.appendChild(t);
       if (i === 0) {
         var badge = document.createElement("span");
@@ -414,53 +427,53 @@
         badge.textContent = "LATEST";
         left.appendChild(badge);
       }
-      if (dates && dates[i]) {
+      if (item.date) {
         var d = document.createElement("span");
         d.className = "date";
-        d.textContent = " — " + dates[i];
+        d.textContent = " — " + item.date;
         left.appendChild(d);
       }
       li.appendChild(left);
 
-      var right = document.createElement("span");
-      right.style.display = "flex";
-      right.style.gap = "10px";
       var dl = document.createElement("a");
       dl.className = "dl";
-      dl.href = notes && notes[i] ? notes[i] : ("https://github.com/MoonSkulleu/underdroid/releases/tag/" + tag);
-      dl.target = "_blank";
-      dl.rel = "noopener";
-      dl.textContent = "\u2B07 " + tag + ".apk";
-      right.appendChild(dl);
-      li.appendChild(right);
+      dl.href = item.href;
+      dl.textContent = "\u2B07 " + item.tag + ".apk";
+      li.appendChild(dl);
       list.appendChild(li);
     });
 
-    if (tags[0]) {
+    if (items[0]) {
       var ver = document.getElementById("dl-version");
       var main = document.getElementById("download");
-      if (ver) ver.textContent = tags[0];  // label stays "DOWNLOAD LATEST"; the sub shows the tag
-      if (main && notes && notes[0]) main.href = notes[0];
-      else if (main) main.href = "https://github.com/MoonSkulleu/underdroid/releases/tag/" + tags[0];
+      if (ver) ver.textContent = items[0].tag;
+      if (main) main.href = items[0].href;
     }
   }
 
   fetch("https://api.github.com/repos/MoonSkulleu/underdroid/releases?per_page=30")
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (rels) {
-      var tags = [], dates = [], notes = [];
+      var items = [];
       rels.forEach(function (rel) {
-        var hasApk = (rel.assets || []).some(function (a) { return /\.apk$/i.test(a.name); });
-        if (!hasApk) return;
-        tags.push(rel.tag_name);
-        dates.push(rel.published_at ? rel.published_at.slice(0, 10) : "");
-        notes.push(rel.html_url);
+        var apk = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); })[0];
+        if (!apk) return;
+        items.push({
+          tag: rel.tag_name,
+          date: rel.published_at ? rel.published_at.slice(0, 10) : "",
+          asset: apk.browser_download_url
+        });
       });
-      if (!tags.length) throw new Error("no releases");
-      render(tags, dates, notes);
+      if (!items.length) throw new Error("no releases");
+      return Promise.all(items.map(function (it) {
+        return resolve(it.tag, it.asset).then(function (href) { it.href = href; return it; });
+      }));
     })
+    .then(render)
     .catch(function () {
-      render(FALLBACK, null, null);  // static fallback: pattern UnderDroid-{tag}.apk
+      Promise.all(FALLBACK.map(function (tag) {
+        return resolve(tag, null).then(function (href) { return { tag: tag, date: "", href: href }; });
+      })).then(render);
     });
 })();
 </script>
